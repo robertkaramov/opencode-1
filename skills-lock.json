@@ -1,0 +1,19 @@
+{
+  "skills": {
+    "flask-python": {
+      "commit": "7682ca77710e0971eab4e0ae5dddfa281aea0ba5",
+      "computedHash": "a1f329da6cb696c7e866c67d54f748d50f177585f12b3123c6cbddd24631c1db",
+      "skillPath": "flask-python/SKILL.md",
+      "source": "Mindrally/skills",
+      "sourceType": "github"
+    },
+    "python-design-patterns": {
+      "commit": "36715e2bc3094d584612ec4cf91d290bfb526ac8",
+      "computedHash": "bb31c26764cb2bf8f19955e1610e8102509cb1569e1575a413ffb3ada23a3c16",
+      "skillPath": "plugins/python-development/skills/python-design-patterns/SKILL.md",
+      "source": "wshobson/agents",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

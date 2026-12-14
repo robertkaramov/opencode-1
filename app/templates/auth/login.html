@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block title %}Вход — System Monitor{% endblock %}
+
+{% block content %}
+<section class="auth-card card">
+  <header class="auth-head">
+    <h1>Вход в систему</h1>
+    <p class="muted">Введите учётные данные, чтобы открыть панель мониторинга.</p>
+  </header>
+
+  <form class="stack-form" method="post" action="{{ url_for('auth.login_submit') }}" autocomplete="on">
+    <input type="hidden" name="{{ csrf_field_name }}" value="{{ csrf_token() }}">
+    <input type="hidden" name="next" value="{{ next_url }}">
+
+    <label class="field">
+      <span>Имя пользователя</span>
+      <input type="text" name="username" value="{{ username | default('') }}"
+             autocomplete="username" required autofocus>
+    </label>
+
+    <label class="field">
+      <span>Пароль</span>
+      <input type="password" name="password" autocomplete="current-password" required>
+    </label>
+
+    <label class="checkbox">
+      <input type="checkbox" name="remember" value="1">
+      <span>Запомнить меня</span>
+    </label>
+
+    <button type="submit" class="button primary">Войти</button>
+  </form>
+</section>
+{% endblock %}
