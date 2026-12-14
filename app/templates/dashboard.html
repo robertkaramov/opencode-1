@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+
+{% block title %}Мониторинг системы{% endblock %}
+
+{% block content %}
+<div id="error-banner" class="error-banner" role="alert" hidden></div>
+
+<section class="grid" aria-label="Ресурсы системы">
+  <article class="card">
+    <header class="card-head">
+      <h2>CPU</h2>
+      <span id="cpu-meta" class="muted">—</span>
+    </header>
+    <div class="hero">
+      <span id="cpu-percent" class="hero-value">—</span>
+      <span class="hero-unit">%</span>
+    </div>
+    <div class="bar" role="progressbar" aria-label="Общая загрузка CPU">
+      <span id="cpu-bar" class="bar-fill"></span>
+    </div>
+    <div id="cpu-cores" class="core-grid" aria-label="Загрузка ядер"></div>
+  </article>
+
+  <article class="card">
+    <header class="card-head">
+      <h2>Оперативная память</h2>
+      <span id="memory-meta" class="muted">—</span>
+    </header>
+    <div class="hero">
+      <span id="memory-used" class="hero-value">—</span>
+      <span id="memory-total" class="hero-unit">из —</span>
+    </div>
+    <div class="bar" role="progressbar" aria-label="Использование RAM">
+      <span id="memory-bar" class="bar-fill"></span>
+    </div>
+    <dl class="facts">
+      <div>
+        <dt>Загрузка</dt>
+        <dd id="memory-percent">—</dd>
+      </div>
+      <div>
+        <dt>Свободно</dt>
+        <dd id="memory-free">—</dd>
+      </div>
+      <div>
+        <dt>Swap</dt>
+        <dd id="memory-swap">—</dd>
+      </div>
+    </dl>
+  </article>
+
+  <article class="card">
+    <header class="card-head">
+      <h2>Диск</h2>
+      <span id="disk-meta" class="muted">—</span>
+    </header>
+    <div class="hero">
+      <span id="disk-used" class="hero-value">—</span>
+      <span id="disk-total" class="hero-unit">из —</span>
+    </div>
+    <div class="bar" role="progressbar" aria-label="Использование диска">
+      <span id="disk-bar" class="bar-fill"></span>
+    </div>
+    <p id="disk-io" class="io-line muted">—</p>
+    <ul id="disk-partitions" class="partition-list"></ul>
+  </article>
+</section>
+
+<section class="card processes-card" aria-label="Самые нагруженные процессы">
+  <header class="card-head">
+    <h2>Топ процессов</h2>
+    <span class="muted">по загрузке CPU</span>
+  </header>
+  <div class="table-wrap">
+    <table class="process-table">
+      <thead>
+        <tr>
+          <th scope="col">PID</th>
+          <th scope="col">Процесс</th>
+          <th scope="col">Пользователь</th>
+          <th scope="col" class="num">CPU</th>
+          <th scope="col" class="num">RAM</th>
+          <th scope="col" class="num">RSS</th>
+        </tr>
+      </thead>
+      <tbody id="process-rows">
+        <tr>
+          <td colspan="6" class="empty">Загрузка данных…</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+
+{% block title %}Учётные записи — System Monitor{% endblock %}
+
+{% block content %}
+{% if errors %}
+  <div class="flash flash-error" role="alert">
+    <ul class="flash-list">
+      {% for message in errors %}
+        <li>{{ message }}</li>
+      {% endfor %}
+    </ul>
+  </div>
+{% endif %}
+
+<section class="card">
+  <header class="card-head">
+    <h2>Добавить учётную запись</h2>
+    <span class="muted">мин. пароль — {{ min_password_length }} символа</span>
+  </header>
+
+  <form class="account-form" method="post" action="{{ url_for('users.create') }}" autocomplete="off">
+    <input type="hidden" name="{{ csrf_field_name }}" value="{{ csrf_token() }}">
+
+    <label class="field">
+      <span>Имя пользователя</span>
+      <input type="text" name="username" value="{{ form.username | default('') }}"
+             pattern="[A-Za-z0-9._-]{3,32}" maxlength="32" required
+             title="3–32 символа: латинские буквы, цифры, точка, дефис, подчёркивание. Имя сохраняется в нижнем регистре">
+      <span class="muted">сохраняется в нижнем регистре, регистр не важен при входе</span>
+    </label>
+
+    <label class="field">
+      <span>Пароль</span>
+      <input type="password" name="password" minlength="{{ min_password_length }}" required
+             autocomplete="new-password">
+    </label>
+
+    <label class="field">
+      <span>Повторите пароль</span>
+      <input type="password" name="password_confirm" minlength="{{ min_password_length }}" required
+             autocomplete="new-password">
+    </label>
+
+    <label class="field">
+      <span>Роль</span>
+      <select name="role">
+        {% for role in roles %}
+          <option value="{{ role }}" {% if form.role | default('') == role %}selected{% endif %}>
+            {{ role_labels[role] }}
+          </option>
+        {% endfor %}
+      </select>
+    </label>
+
+    <button type="submit" class="button primary">Создать</button>
+  </form>
+</section>
+
+<section class="card">
+  <header class="card-head">
+    <h2>Пользователи</h2>
+    <span class="muted">всего: {{ users | length }}</span>
+  </header>
+
+  <div class="table-wrap">
+    <table class="process-table">
+      <thead>
+        <tr>
+          <th scope="col">Пользователь</th>
+          <th scope="col">Роль</th>
+          <th scope="col">Создан</th>
+          <th scope="col">Последний вход</th>
+          <th scope="col">Новый пароль</th>
+          <th scope="col"></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for user in users %}
+          <tr>
+            <td class="process-name">
+              {{ user.username }}
+              {% if user.id == current_user.id %}<span class="badge badge-soft">это вы</span>{% endif %}
+            </td>
+            <td>
+              <span class="badge {% if user.is_admin %}badge-admin{% endif %}">{{ user.role_label }}</span>
+            </td>
+            <td class="mono">{{ user.created_at.strftime("%d.%m.%Y") }}</td>
+            <td class="mono">
+              {{ user.last_login_at.strftime("%d.%m.%Y %H:%M") if user.last_login_at else "—" }}
+            </td>
+            <td>
+              <form class="inline-form" method="post"
+                    action="{{ url_for('users.reset_password', user_id=user.id) }}" autocomplete="off">
+                <input type="hidden" name="{{ csrf_field_name }}" value="{{ csrf_token() }}">
+                <input type="password" name="password" placeholder="Новый пароль"
+                       minlength="{{ min_password_length }}" required aria-label="Новый пароль">
+                <input type="password" name="password_confirm" placeholder="Повтор"
+                       minlength="{{ min_password_length }}" required aria-label="Повторите пароль">
+                <button type="submit" class="button small">Сменить</button>
+              </form>
+            </td>
+            <td>
+              {% if user.id == current_user.id %}
+                <span class="muted" title="Нельзя удалить собственную учётную запись">—</span>
+              {% else %}
+                <form class="inline-form" method="post"
+                      action="{{ url_for('users.delete', user_id=user.id) }}"
+                      onsubmit="return confirm('Удалить учётную запись «{{ user.username }}»?');">
+                  <input type="hidden" name="{{ csrf_field_name }}" value="{{ csrf_token() }}">
+                  <button type="submit" class="button danger small">Удалить</button>
+                </form>
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

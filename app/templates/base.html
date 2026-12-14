@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}System Monitor{% endblock %}</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%234f8cff'/%3E%3Cpath d='M7 21l5-6 4 3 4-7 5 5' stroke='%230b0f17' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-dot" aria-hidden="true"></span>
+      <span>System Monitor</span>
+    </div>
+
+    {% if current_user.is_authenticated %}
+      <nav class="main-nav" aria-label="Основная навигация">
+        <a href="{{ url_for('dashboard.index') }}"
+           class="nav-link{% if request.endpoint == 'dashboard.index' %} is-active{% endif %}">Дашборд</a>
+        {% if current_user.is_admin %}
+          <a href="{{ url_for('users.index') }}"
+             class="nav-link{% if request.endpoint == 'users.index' %} is-active{% endif %}">Пользователи</a>
+        {% endif %}
+      </nav>
+    {% endif %}
+
+    <div class="topbar-meta">
+      {% if current_user.is_authenticated %}
+        {% if request.endpoint == 'dashboard.index' %}
+          <span id="hostname" class="hostname">—</span>
+          <span id="platform-badge" class="badge">—</span>
+          <span id="refresh-state" class="status-chip" data-state="loading">подключение…</span>
+        {% endif %}
+        <span class="user-chip">
+          <span class="user-role">{{ current_user.role_label }}</span>
+          <span class="user-name">{{ current_user.username }}</span>
+        </span>
+        <form class="logout-form" method="post" action="{{ url_for('auth.logout') }}">
+          <input type="hidden" name="{{ csrf_field_name }}" value="{{ csrf_token() }}">
+          <button type="submit" class="link-button">Выйти</button>
+        </form>
+      {% endif %}
+    </div>
+  </header>
+
+  <main class="layout">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-stack" role="status">
+          {% for category, message in messages %}
+            <div class="flash flash-{{ category }}">{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer">
+    {% if request.endpoint == 'dashboard.index' %}
+      <span>Данные обновляются каждые <span id="refresh-interval">{{ refresh_seconds }}</span> с</span>
+      <span>Обновлено: <span id="last-updated">—</span></span>
+    {% else %}
+      <span>System Monitor</span>
+    {% endif %}
+  </footer>
+
+  {% if request.endpoint == 'dashboard.index' %}
+    <script>
+      window.APP_CONFIG = {
+        refreshIntervalMs: {{ (refresh_seconds * 1000) | int }},
+        topProcessLimit: {{ top_process_limit | int }}
+      };
+    </script>
+    <script src="{{ url_for('static', filename='js/dashboard.js') }}" defer></script>
+  {% endif %}
+</body>
+</html>
